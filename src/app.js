@@ -1,61 +1,36 @@
 import express from "express";
-import noteModel from "./models/note.model.js"
+import multer from "multer";
+import uploadFile from "./services/storage.service.js";
+import postModel from "./models/post.models.js";
 
 
 const app = express();
 
 app.use(express.json())
 
-app.post("/api/notes",async(req,res)=>{
+const upload = multer({storage : multer.memoryStorage()})
 
-    const data = req.body;
-   await noteModel.create({
-        title : data.title,
-        description : data.description
-    }) 
-
-    res.status(201).json({
-        message : "Note is created"
+app.post("/create-post",upload.single("image"),async(req,res)=>{
+    const result =  await uploadFile(req.file)
+    const post = await postModel.create({
+        image  : result.url,
+        caption : req.body.caption
     })
-
+    return  res.status(201).json({
+        message : "Post created successfully",
+        post : post 
+    })
 })
 
-app.get("/api/notes",async(req,res)=>{
+app.get("/posts",async(req,res)=>{
+    const posts = await postModel.find()
 
-    const data = await noteModel.find();
-
-    // here find return [] array daata not match with the condition  
-    // findONe  it return the data   as object  if not match the it return null
-   return  res.status(200).json({
-        data : data,
-        message : "Notes fetched successfully"
+    return res.status(200).json({
+        message : "Posts fetched successfully",
+        posts : posts
     })
-}) 
-
-
-app.delete ("/api/notes/:id",async(req,res)=>{
-    const id = req.params.id;
-    await noteModel.findByIdAndDelete({
-        _id : id
-    })
-    res.status(200).json({
-        message : "Note deleted successfully"
-    }) 
 })
 
-
-app.patch("/api/notes/:id",async(req,res)=>{
-    const id = req.params.id;
-    const description = req.body.description;
-    await noteModel.findByIdAndUpdate({
-        _id : id
-    }, {
-        description : description
-    })
-    res.status(200).json({
-        message : "Note updated successfully"
-    }) 
-})
 
 
 
