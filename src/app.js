@@ -2,10 +2,12 @@ import express from "express";
 import multer from "multer";
 import uploadFile from "./services/storage.service.js";
 import postModel from "./models/post.models.js";
+import cors from "cors";
 
 const app = express();
 
 app.use(express.json())
+app.use(cors())
 
 const upload = multer({storage : multer.memoryStorage()})
 
