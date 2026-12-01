@@ -3,7 +3,6 @@ import multer from "multer";
 import uploadFile from "./services/storage.service.js";
 import postModel from "./models/post.models.js";
 
-
 const app = express();
 
 app.use(express.json())
@@ -30,8 +29,6 @@ app.get("/posts",async(req,res)=>{
         posts : posts
     })
 })
-
-
 
 
 export default app;
